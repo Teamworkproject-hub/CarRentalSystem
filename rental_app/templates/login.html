@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center my-5">
+    <div class="col-md-5">
+        <div class="card border-0 shadow-lg">
+            <div class="card-body p-5">
+                <h3 class="text-center fw-bold mb-4">Welcome Back</h3>
+                <form method="POST" action="{% url 'login' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Username</label>
+                        <input type="text" name="username" class="form-control" placeholder="Enter username" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="Enter account password" required>
+                    </div>
+                    <button type="submit" class="btn btn-dark w-100 fw-bold py-2 shadow-sm">Secure Sign In</button>
+                </form>
+                <div class="text-center mt-3">
+                    <p class="small text-muted mb-0">New to DriveEase? <a href="{% url 'register' %}" class="text-warning fw-semibold">Sign up today</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

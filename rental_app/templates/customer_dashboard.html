@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="bg-white p-4 rounded shadow-sm border-start border-4 border-warning">
+            <h2 class="fw-bold mb-1">Booking Center</h2>
+            <p class="text-muted mb-0">Welcome, <strong>{{ user.username }}</strong>. Manage your ongoing car reservations and process new book orders below.</p>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-dark text-white fw-bold py-3">Reserve a Vehicle</div>
+            <div class="card-body p-4">
+                <form method="POST" action="{% url 'book_car' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Select Target Car</label>
+                        <select name="car_id" class="form-select" required>
+                            <option value="" disabled selected>-- Choose Available Vehicle --</option>
+                            {% for car in cars %}
+                                <option value="{{ car.id }}">{{ car.brand }} {{ car.car_name }} (${{ car.rent_per_day }}/day)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Pick-Up Date</label>
+                        <input type="date" name="start_date" class="form-control" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Return Date</label>
+                        <input type="date" name="end_date" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100 fw-bold shadow-sm">Submit Booking Request</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-dark text-white fw-bold py-3">Your Booking Ledger</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">ID</th>
+                                <th>Vehicle Info</th>
+                                <th>Timeline</th>
+                                <th>Gross Total</th>
+                                <th class="pe-4">Execution State</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in bookings %}
+                            <tr>
+                                <td class="fw-bold ps-4">#{{ booking.id }}</td>
+                                <td>
+                                    <span class="d-block fw-semibold">{{ booking.car.brand }} {{ booking.car.car_name }}</span>
+                                    <span class="text-muted small">ID: {{ booking.car.id }}</span>
+                                </td>
+                                <td>
+                                    <span class="small d-block"><strong>From:</strong> {{ booking.start_date }}</span>
+                                    <span class="small d-block"><strong>To:</strong> {{ booking.end_date }}</span>
+                                </td>
+                                <td class="fw-bold text-dark">${{ booking.total_amount }}</td>
+                                <td class="pe-4">
+                                    {% if booking.status == 'Approved' %}
+                                        <span class="badge bg-success shadow-sm px-2 py-1">Approved</span>
+                                    {% elif booking.status == 'Pending' %}
+                                        <span class="badge bg-warning text-dark shadow-sm px-2 py-1">Pending</span>
+                                    {% else %}
+                                        <span class="badge bg-danger shadow-sm px-2 py-1">Cancelled</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    <p class="mb-0">You haven't requested any vehicle rentals yet.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
